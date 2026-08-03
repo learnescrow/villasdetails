@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 
-export default function Hero() {
+export default function WeMakeAdvertising() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   return (
-    <section className="home-header relative min-h-screen w-full bg-brand-dark flex flex-col justify-end overflow-hidden pt-28 pb-16 px-4 md:px-12">
+    <section data-nav-theme="dark"  className="home-header relative min-h-screen w-full bg-brand-dark flex flex-col justify-end overflow-hidden pt-28 pb-16 px-4 md:px-12">
       {/* Background Vimeo Video Player Container */}
       <div className="home-header__video absolute inset-0 z-0 overflow-hidden">
         <div className="vimeo-player absolute inset-0 w-full h-full">
@@ -77,8 +78,13 @@ export default function Hero() {
       </div>
 
       {/* Main Container Content */}
-      <div className="container relative z-10 max-w-7xl mx-auto w-full">
-        <div className="home-header__content">
+      <div className="container relative z-10 max-w-[1400px] mx-auto w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="home-header__content"
+        >
           <div className="home-header__title">
             <h1 className="h1 is--home-header text-4xl sm:text-6xl md:text-8xl lg:text-[7.25rem] font-extrabold tracking-tighter leading-[1.02] text-white select-none">
               <span>We </span>
@@ -108,13 +114,13 @@ export default function Hero() {
               <span className="relative inline-block text-white">
                 mainstream
                 {/* Handwritten Line Underline SVG */}
-                <svg viewBox="0 0 608 100" fill="none" className="home-header__title-line-svg absolute bottom-[-0.2em] left-0 w-full h-auto text-brand-lime">
+                <svg viewBox="0 0 608 100" fill="none" className="home-header__title-line-svg absolute bottom-[-0.2em] left-0 w-full h-auto text-brand-lime animate-svg-draw">
                   <path d="M322.902 98.9997C232.515 99.0422 140.637 94.7899 58.0275 80.853C31.532 76.3775 2.92086 69.1167 1.08733 58.1139C-0.222339 50.1514 13.3981 42.965 28.5701 37.4583C61.2714 25.5944 103.362 18.1423 146.239 12.7206C228.606 2.3131 316.878 -1.23755 403.155 2.36627C456.307 4.58809 509.519 9.62707 555.338 20.109C581.41 26.0728 606.777 35.279 606.999 46.8453C607.12 53.7659 597.831 60.3569 584.835 65.1939C571.839 70.0309 555.398 73.3158 538.675 76.0266C463.097 88.252 379.057 89.8891 297.011 91.3668" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </h1>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

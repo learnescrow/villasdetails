@@ -1,24 +1,26 @@
+'use client';
+
 import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
+import WeMakeAdvertising from '@/components/WeMakeAdvertising';
 import Marquee from '@/components/Marquee';
-import FutureSection from '@/components/FutureSection';
-import WorkCarousel from '@/components/WorkCarousel';
-import TeamSection from '@/components/TeamSection';
-import ServicesSection from '@/components/ServicesSection';
-import ClientsSection from '@/components/ClientsSection';
+import AnAgencyBuiltForTheFuture from '@/components/AnAgencyBuiltForTheFuture';
+import SuperInDeMarkt from '@/components/SuperInDeMarkt';
+import WeAreAYoungFutureProofTeam from '@/components/WeAreAYoungFutureProofTeam';
+import CallUsIfYouNeed from '@/components/CallUsIfYouNeed';
+import ProudToHaveWorkedWith from '@/components/ProudToHaveWorkedWith';
 import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-brand-dark overflow-x-hidden">
       <Navbar />
-      <Hero />
+      <WeMakeAdvertising />
       <Marquee />
-      <FutureSection />
-      <WorkCarousel />
-      <TeamSection />
-      <ServicesSection />
-      <ClientsSection />
+      <AnAgencyBuiltForTheFuture />
+      <SuperInDeMarkt />
+      <WeAreAYoungFutureProofTeam />
+      <CallUsIfYouNeed />
+      <ProudToHaveWorkedWith />
       <Footer />
     </main>
   );
