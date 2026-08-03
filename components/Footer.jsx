@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useState, useRef } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 
 export default function Footer() {
+  const [isCreditsOpen, setIsCreditsOpen] = useState(false);
   const footerRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -12,23 +13,23 @@ export default function Footer() {
     offset: ["start end", "end end"]
   });
 
-  const logoPathLength = useTransform(scrollYProgress, [0.3, 0.9], [0, 1]);
+  const logoPathLength = useTransform(scrollYProgress, [0.3, 0.95], [0, 1]);
   const logoOpacity = useTransform(scrollYProgress, [0.2, 0.6], [0, 1]);
 
   return (
-    <footer data-nav-theme="dark" ref={footerRef} className="footer bg-[#F2EFE9] px-4 py-8 md:px-8 md:py-12 text-white font-sans">
+    <footer data-nav-theme="dark" ref={footerRef} className="footer bg-[#F2EFE9] px-4 py-8 md:px-8 md:py-12 text-white font-sans relative">
       
-      {/* Giant Blue Footer Card */}
+      {/* Giant Blue Footer Card matching uploaded screenshot */}
       <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.98 }}
+        initial={{ opacity: 0, y: 50, scale: 0.97 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="footer__tile max-w-[1350px] mx-auto bg-[#4B69F0] rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-12 md:p-14 relative overflow-hidden shadow-2xl"
+        viewport={{ once: true, margin: "-50px" }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="footer__tile max-w-[1500px] mx-auto bg-[#4B69F0] rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-12 md:p-14 relative overflow-hidden shadow-2xl"
       >
         
-        {/* Top Info Grid - 3 Columns matching uploaded screenshot */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 mb-16 md:mb-20 relative z-20">
+        {/* Top Info Grid - 2 Columns on md screen, 3 Columns on lg screen matching uploaded screenshot */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12 mb-16 md:mb-24 relative z-20">
           
           {/* Column 1: looking for a job? */}
           <div className="flex flex-col items-start gap-4">
@@ -36,7 +37,7 @@ export default function Footer() {
               looking for a job?
             </span>
             <a
-              href="#"
+              href="mailto:hello@truus.co"
               className="text-2xl sm:text-3xl font-black tracking-tight text-white hover:opacity-85 transition-opacity font-epilogue border-b-2 border-white/40 pb-0.5"
               data-custom-cursor="click"
             >
@@ -64,8 +65,8 @@ export default function Footer() {
             </a>
           </div>
 
-          {/* Column 3: contact */}
-          <div className="flex flex-col items-start gap-2">
+          {/* Column 3: contact (Placed below Column 1 on md screen, 3rd col on lg screen) */}
+          <div className="flex flex-col items-start gap-2 md:col-span-1 lg:col-span-1 mt-4 md:mt-0">
             <span className="bg-white text-black px-3.5 py-1 rounded-full text-xs font-extrabold tracking-tight uppercase whitespace-nowrap shadow-sm">
               contact
             </span>
@@ -88,7 +89,7 @@ export default function Footer() {
               send us a whatsapp*
             </a>
             
-            <p className="text-xs text-white/80 font-medium mt-1">
+            <p className="text-xs text-white/80 font-medium mt-1 max-w-xs">
               *we&apos;re millennials and gen-z: please do not call us.
             </p>
 
@@ -141,8 +142,8 @@ export default function Footer() {
 
         </div>
 
-        {/* Bottom Giant "truus" Handwritten Logo & 6 Sticker Images matching uploaded screenshot */}
-        <div className="relative w-full pt-8 pb-4 flex items-center justify-center min-h-[220px] sm:min-h-[280px]">
+        {/* Bottom Giant "truus" Handwritten Logo & Animated Sticker Badges matching md screen screenshot */}
+        <div className="relative w-full pt-12 pb-4 flex items-center justify-center min-h-[220px] sm:min-h-[280px]">
           
           {/* Handwritten Logo SVG */}
           <motion.div
@@ -158,79 +159,168 @@ export default function Footer() {
             </svg>
           </motion.div>
 
-          {/* Sticker 1: BAM (Bottom Left over 't') */}
-          <div className="absolute bottom-[15%] left-[1%] w-16 sm:w-20 md:w-24 z-30 pointer-events-none transform -rotate-12 hover:scale-110 transition-transform">
+          {/* Sticker 1: BAM (Orange starburst on left side) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: -25 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -15 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
+            className="absolute top-[40%] left-[-1%] md:top-[42%] md:left-[0%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
             <Image
               src="/images/684a770ce7588a79d7cae693_bam.svg"
               alt="BAM Sticker"
               width={100}
               height={100}
-              className="w-full h-auto drop-shadow-md"
+              className="w-full h-auto drop-shadow-lg"
             />
-          </div>
+          </motion.div>
 
-          {/* Sticker 2: Smiley Face (Top Left over 'r') */}
-          <div className="absolute top-[20%] left-[20%] w-16 sm:w-20 md:w-24 z-30 pointer-events-none transform -rotate-6 hover:scale-110 transition-transform">
-            <Image
-              src="/images/684a779451033677451dfc6b_smiley.svg"
-              alt="Smiley Sticker"
-              width={105}
-              height={105}
-              className="w-full h-auto drop-shadow-md"
-            />
-          </div>
-
-          {/* Sticker 3: Dark Red Heart (Top Center over 'u') */}
-          <div className="absolute top-[32%] left-[43%] w-14 sm:w-16 md:w-20 z-30 pointer-events-none transform -rotate-6 hover:scale-110 transition-transform">
-            <svg viewBox="0 0 162 129" fill="none" className="w-full h-auto drop-shadow-md">
+          {/* Sticker 2: Dark Red Heart (Top Center above logo) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: -15 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -6 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.2 }}
+            className="absolute top-[35%] left-[36%] md:top-[38%] md:left-[38%] w-14 sm:w-16 md:w-20 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
+            <svg viewBox="0 0 162 129" fill="none" className="w-full h-auto drop-shadow-lg">
               <path d="M10.1528 57.7842C13.8476 61.4711 17.7562 64.9797 21.1302 68.9873C28.2623 77.7035 33.945 87.869 41.4336 96.4189C46.2886 102.22 51.7853 107.456 57.5868 112.299C67.9266 120.916 79.9851 129.046 93.889 128.721C101.009 128.511 108.074 126.856 115.036 125.656C123.594 124.072 132.239 122.504 139.779 117.989C152.475 110.323 157.92 95.7536 159.151 81.5289C159.769 75.2878 160.268 68.9754 160.925 62.663C162.264 51.4758 161.472 39.453 156.181 29.6557C149.402 16.623 134.789 7.87516 120.049 7.73656C112.842 7.66924 105.868 9.61364 98.748 10.2314C88.0479 11.3086 77.1853 8.84143 66.596 6.99999C59.7569 5.76444 53.3297 4.14081 46.7322 2.44985C42.0474 1.30538 37.0221 0.255956 32.266 1.0757C27.9376 1.78059 24.2349 4.39426 21.0668 7.33265C15.2019 12.8609 9.83999 19.803 5.38489 26.7133C-2.62242 38.8946 -0.0404305 47.7256 10.0934 57.7248L10.1449 57.7763L10.1528 57.7842Z" fill="#8B0000" />
             </svg>
-          </div>
+          </motion.div>
 
-          {/* Sticker 4: Hands Love (Green hands bottom-center under 'u') */}
-          <div className="absolute bottom-[10%] left-[51%] w-16 sm:w-20 md:w-24 z-30 pointer-events-none transform rotate-6 hover:scale-110 transition-transform">
-            <Image
-              src="/images/684a775e6fa681bca50721f3_hands-love.svg"
-              alt="Hands Love Sticker"
-              width={95}
-              height={95}
-              className="w-full h-auto drop-shadow-md"
-            />
-          </div>
-
-          {/* Sticker 5: 100 (Pink 100 top-right over 'u'/'s') */}
-          <div className="absolute top-[15%] right-[34%] w-14 sm:w-18 md:w-22 z-30 pointer-events-none transform rotate-12 hover:scale-110 transition-transform">
+          {/* Sticker 3: Pink 100 (Top right side above logo) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: -20 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: 12 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.3 }}
+            className="absolute top-[32%] right-[2%] md:top-[34%] md:right-[3%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
             <Image
               src="/images/684a76f0f486e2d3e8505187_100.svg"
               alt="100 Sticker"
               width={90}
               height={90}
-              className="w-full h-auto drop-shadow-md"
+              className="w-full h-auto drop-shadow-lg"
             />
-          </div>
+          </motion.div>
 
-          {/* Sticker 6: Camera (Black camera bottom-right over 's') */}
-          <div className="absolute bottom-[14%] right-[18%] w-16 sm:w-20 md:w-24 z-30 pointer-events-none transform -rotate-12 hover:scale-110 transition-transform">
+          {/* Sticker 4: Smiley Face (Placed over 'r' on logo) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: 15 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -6 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.4 }}
+            className="absolute bottom-[2%] left-[22%] md:left-[23%] w-16 sm:w-20 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
+            <Image
+              src="/images/684a779451033677451dfc6b_smiley.svg"
+              alt="Smiley Sticker"
+              width={105}
+              height={105}
+              className="w-full h-auto drop-shadow-lg"
+            />
+          </motion.div>
+
+          {/* Sticker 5: Hands Love (Green hands placed over 'u' on logo) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: -15 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: 6 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.5 }}
+            className="absolute bottom-[6%] left-[46%] md:left-[47%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
+            <Image
+              src="/images/684a775e6fa681bca50721f3_hands-love.svg"
+              alt="Hands Love Sticker"
+              width={95}
+              height={95}
+              className="w-full h-auto drop-shadow-lg"
+            />
+          </motion.div>
+
+          {/* Sticker 6: Camera (Black camera placed over 's' on logo) */}
+          <motion.div
+            initial={{ scale: 0, y: 40, opacity: 0, rotate: 20 }}
+            whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -12 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.6 }}
+            className="absolute bottom-[6%] right-[10%] md:right-[12%] w-14 sm:w-18 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            data-custom-cursor="click"
+          >
             <Image
               src="/images/68554241c2a3d2d86af1ab96_camera.svg"
               alt="Camera Sticker"
               width={95}
               height={95}
-              className="w-full h-auto drop-shadow-md"
+              className="w-full h-auto drop-shadow-lg"
             />
-          </div>
+          </motion.div>
 
         </div>
 
-        {/* Credits Pill Badge at Bottom-Right */}
-        <a
-          href="#"
-          className="absolute bottom-3 right-4 bg-black text-white px-3 py-1 rounded-full text-[11px] font-extrabold lowercase z-40 hover:bg-neutral-800 transition-colors"
+        {/* Credits Pill Badge at Bottom-Right matching Webflow */}
+        <button
+          onClick={() => setIsCreditsOpen(true)}
+          className="absolute bottom-3 right-4 bg-black text-white px-3.5 py-1 rounded-full text-xs font-extrabold lowercase z-40 hover:bg-neutral-900 hover:scale-105 transition-all shadow-md"
+          data-custom-cursor="click"
         >
           credits
-        </a>
+        </button>
 
       </motion.div>
+
+      {/* Interactive Credits Modal Drawer matching Webflow */}
+      <AnimatePresence>
+        {isCreditsOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsCreditsOpen(false)}
+            className="fixed inset-0 z-[99999] bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 30, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.9, y: 30, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#F2EFE9] text-black p-8 sm:p-10 rounded-[2rem] max-w-lg w-full relative shadow-2xl border border-black/10"
+            >
+              <button
+                onClick={() => setIsCreditsOpen(false)}
+                className="absolute top-5 right-5 text-black hover:opacity-60 text-xl font-bold w-8 h-8 flex items-center justify-center rounded-full bg-black/5"
+              >
+                ✕
+              </button>
+              <h3 className="text-3xl font-black mb-6 font-epilogue tracking-tight">credits</h3>
+              <div className="flex flex-col gap-4 text-sm font-medium leading-relaxed">
+                <div>
+                  <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Concept & Direction</h4>
+                  <p className="font-bold text-base">Truus Studio Amsterdam</p>
+                </div>
+                <div>
+                  <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Typography</h4>
+                  <p className="font-bold text-base">DM Sans, Epilogue, Lora</p>
+                </div>
+                <div>
+                  <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Brands & Clients</h4>
+                  <p className="text-neutral-800">
+                    Jumbo, Douwe Egberts, HEMA, KFC, Netflix, Bol.com, Swapfiets, Oxxio, ANWB, Ace & Tate, Naïf, Smoothiebox, Cheaptickets.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

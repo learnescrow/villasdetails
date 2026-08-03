@@ -23,7 +23,7 @@ export default function WeMakeAdvertising() {
 
           {/* Local Poster Fallback Image */}
           <img
-            src="/assets/686f6ace62e3e07623327aca_thumb.avif"
+            src="/images/686f6ace62e3e07623327aca_thumb.avif"
             alt="Truus Showreel Thumbnail"
             className="vimeo-player__placeholder absolute inset-0 w-full h-full object-cover -z-10 opacity-30"
           />
@@ -113,9 +113,17 @@ export default function WeMakeAdvertising() {
               </span>
               <span className="relative inline-block text-white">
                 mainstream
-                {/* Handwritten Line Underline SVG */}
-                <svg viewBox="0 0 608 100" fill="none" className="home-header__title-line-svg absolute bottom-[-0.2em] left-0 w-full h-auto text-brand-lime animate-svg-draw">
-                  <path d="M322.902 98.9997C232.515 99.0422 140.637 94.7899 58.0275 80.853C31.532 76.3775 2.92086 69.1167 1.08733 58.1139C-0.222339 50.1514 13.3981 42.965 28.5701 37.4583C61.2714 25.5944 103.362 18.1423 146.239 12.7206C228.606 2.3131 316.878 -1.23755 403.155 2.36627C456.307 4.58809 509.519 9.62707 555.338 20.109C581.41 26.0728 606.777 35.279 606.999 46.8453C607.12 53.7659 597.831 60.3569 584.835 65.1939C571.839 70.0309 555.398 73.3158 538.675 76.0266C463.097 88.252 379.057 89.8891 297.011 91.3668" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <svg viewBox="0 0 608 100" fill="none" className="home-header__title-line-svg absolute bottom-[-0.2em] left-0 w-full h-auto text-brand-lime">
+                  <motion.path
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+                    d="M322.902 98.9997C232.515 99.0422 140.637 94.7899 58.0275 80.853C31.532 76.3775 2.92086 69.1167 1.08733 58.1139C-0.222339 50.1514 13.3981 42.965 28.5701 37.4583C61.2714 25.5944 103.362 18.1423 146.239 12.7206C228.606 2.3131 316.878 -1.23755 403.155 2.36627C456.307 4.58809 509.519 9.62707 555.338 20.109C581.41 26.0728 606.777 35.279 606.999 46.8453C607.12 53.7659 597.831 60.3569 584.835 65.1939C571.839 70.0309 555.398 73.3158 538.675 76.0266C463.097 88.252 379.057 89.8891 297.011 91.3668"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
             </h1>

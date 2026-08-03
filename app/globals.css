@@ -93,3 +93,13 @@ body {
   background: #82A0FF;
   color: #000000;
 }
+
+/* Custom Cursor cursor:none overrides matching truus.co */
+html.custom-cursor-enabled,
+html.custom-cursor-enabled body,
+html.custom-cursor-enabled a,
+html.custom-cursor-enabled button,
+html.custom-cursor-enabled [data-custom-cursor] {
+  cursor: none !important;
+}
+
