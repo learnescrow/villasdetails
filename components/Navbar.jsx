@@ -75,7 +75,14 @@ export default function Navbar() {
       <div className="nav-bar max-w-[1400px] mx-auto h-[4.5em] md:h-[6em] flex items-center justify-between px-4 sm:px-8 md:px-12 relative">
         
         {/* Left: Work Trigger & Drawer Modal */}
-        <div className="nav-bar__work relative flex items-center h-[2.5em] pointer-events-auto">
+        <div 
+          className="nav-bar__work relative flex items-center h-[2.5em] pointer-events-auto"
+          onMouseEnter={() => {
+            setIsWorkModalOpen(true);
+            setIsWhatsappModalOpen(false);
+          }}
+          onMouseLeave={() => setIsWorkModalOpen(false)}
+        >
           
           {/* Work Drawer Modal */}
           {isWorkModalOpen && (
@@ -121,11 +128,11 @@ export default function Navbar() {
 
           {/* Work Button */}
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setIsWorkModalOpen(!isWorkModalOpen);
               setIsWhatsappModalOpen(false);
             }}
-            onMouseEnter={() => setIsWorkModalOpen(true)}
             className={`nav-bar__work-btn relative flex items-center gap-2 h-[2.5em] px-4 rounded-full ${
               isLightNav && !isWorkModalOpen 
                 ? 'bg-black/10 backdrop-blur-md border border-black/20 text-black hover:bg-black/20' 
@@ -167,7 +174,14 @@ export default function Navbar() {
         </Link>
 
         {/* Right: WhatsApp Trigger & QR Code Drawer */}
-        <div className="nav-bar__whatsapp relative flex items-center h-[2.5em] pointer-events-auto">
+        <div 
+          className="nav-bar__whatsapp relative flex items-center h-[2.5em] pointer-events-auto"
+          onMouseEnter={() => {
+            setIsWhatsappModalOpen(true);
+            setIsWorkModalOpen(false);
+          }}
+          onMouseLeave={() => setIsWhatsappModalOpen(false)}
+        >
           
           {/* WhatsApp Modal */}
           {isWhatsappModalOpen && (
@@ -201,11 +215,11 @@ export default function Navbar() {
 
           {/* WhatsApp Button */}
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setIsWhatsappModalOpen(!isWhatsappModalOpen);
               setIsWorkModalOpen(false);
             }}
-            onMouseEnter={() => setIsWhatsappModalOpen(true)}
             className={`nav-bar__whatsapp-btn relative flex items-center justify-center w-[2.5em] h-[2.5em] rounded-full ${
               isLightNav && !isWhatsappModalOpen
                 ? 'bg-black/10 backdrop-blur-md border border-black/20 text-black hover:bg-black/20'
