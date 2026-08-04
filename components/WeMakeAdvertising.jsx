@@ -30,22 +30,22 @@ export default function WeMakeAdvertising() {
         >
           <div className="home-header__title">
             <h1 className="h1 is--home-header text-4xl sm:text-6xl md:text-8xl lg:text-[7.25rem] font-extrabold tracking-tighter leading-[1.02] text-white select-none">
-              <span>We </span>
+              <span>Book </span>
               <span className="is--relative relative inline-flex items-center">
-                <span>make </span>
+                <span>a </span>
                 {/* Smiley SVG Graphic */}
-                <div className="home-header__smiley inline-block ml-3 w-12 h-12 md:w-20 md:h-20 animate-spin-slow">
+                {/* <div className="home-header__smiley inline-block ml-3 w-12 h-12 md:w-20 md:h-20 animate-spin-slow">
                   <svg viewBox="0 0 112 112" fill="none" className="w-full h-full">
                     <path d="M111.541 62.9592C108.403 88.6502 88.0773 108.436 62.6077 111.616C42.0425 114.101 20.5472 104.358 9.16949 86.9346C1.7695 75.4933 -1.43764 61.4177 0.603254 47.9337C2.43243 35.7929 7.97202 24.5046 16.7153 15.84C22.5499 9.914 29.8769 5.72439 37.6449 2.94407C46.2978 0.160279 55.5548 -0.706177 64.5653 0.588288C70.5144 1.52782 76.1998 3.52519 81.6005 6.24983C93.1621 12.0401 102.332 22.1557 107.459 33.9416C111.263 43.0899 112.856 53.0941 111.551 62.8896L111.541 62.9592Z" fill="#82A0FF" />
                     <path d="M49.3772 44.0677C49.1203 45.8111 48.8184 47.5614 48.5199 49.3012C48.3671 50.2512 48.1832 51.149 47.5792 51.9006C46.7566 52.9271 45.5661 53.8632 44.2784 53.7936C43.3551 53.6161 42.1993 52.9097 42.0501 51.8763C41.4496 49.5448 40.8457 47.189 40.4083 44.8263C40.3458 44.4435 40.3319 44.0712 40.3805 43.6849C40.8456 40.6019 41.1511 37.4875 42.7512 34.7211C43.1191 34.0495 43.7092 33.5171 44.4311 33.3118C45.3717 33.0369 46.6108 32.9917 47.305 33.7538C49.155 36.3775 49.5507 40.835 49.3841 44.0051L49.3772 44.0712V44.0677Z" fill="#E6FAB9" />
                     <path d="M70.7539 45.1604C70.4381 46.7263 70.0667 48.3026 69.6988 49.865C69.3795 50.9889 69.3031 52.4191 68.2237 53.0942C67.1616 53.7971 65.735 53.3239 64.7389 52.6662C63.531 51.9111 62.9583 50.5087 62.7396 49.1377C61.8719 44.882 61.4762 40.4697 62.7743 36.2662C63.2151 34.9926 63.4997 33.1309 65.0894 32.8943C66.7277 32.7203 68.2757 33.5728 68.8311 35.1074C69.5218 36.7255 70.334 38.3262 70.2923 40.0973C70.4242 41.7467 70.872 43.4344 70.7609 45.0943L70.7505 45.1569L70.7539 45.1604Z" fill="#E6FAB9" />
                   </svg>
-                </div>
+                </div> */}
               </span>{' '}
-              <span><em className="font-serif italic font-normal text-brand-lime pr-2">advertising </em></span>
+              <span><em className="font-serif italic font-normal text-brand-lime pr-2">villa </em></span>
               <span>for </span>
-              <span>the </span>
-              <span>new </span>
+              <span>your </span>
+              <span>next </span>
               <span className="is--relative relative inline-block">
                 {/* Star SVG Graphic */}
                 <div className="home-header__star inline-block mr-2 w-10 h-10 md:w-16 md:h-16 align-middle">
@@ -55,19 +55,7 @@ export default function WeMakeAdvertising() {
                 </div>
               </span>
               <span className="relative inline-block text-white">
-                mainstream
-                <svg viewBox="0 0 608 100" fill="none" className="home-header__title-line-svg absolute bottom-[-0.2em] left-0 w-full h-auto text-brand-lime">
-                  <motion.path
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-                    d="M322.902 98.9997C232.515 99.0422 140.637 94.7899 58.0275 80.853C31.532 76.3775 2.92086 69.1167 1.08733 58.1139C-0.222339 50.1514 13.3981 42.965 28.5701 37.4583C61.2714 25.5944 103.362 18.1423 146.239 12.7206C228.606 2.3131 316.878 -1.23755 403.155 2.36627C456.307 4.58809 509.519 9.62707 555.338 20.109C581.41 26.0728 606.777 35.279 606.999 46.8453C607.12 53.7659 597.831 60.3569 584.835 65.1939C571.839 70.0309 555.398 73.3158 538.675 76.0266C463.097 88.252 379.057 89.8891 297.011 91.3668"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                escape
               </span>
             </h1>
           </div>

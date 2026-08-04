@@ -2,42 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { villas } from '@/data/villas';
 
 export default function Navbar() {
   const [isWorkModalOpen, setIsWorkModalOpen] = useState(false);
   const [isWhatsappModalOpen, setIsWhatsappModalOpen] = useState(false);
   const [isMenuModalOpen, setIsMenuModalOpen] = useState(false);
   const [navTheme, setNavTheme] = useState('dark'); // 'dark' = white logo, 'light' = black logo
-
-  const villas = [
-    { name: "Villa Serena", location: "Ubud, Bali", link: "#" },
-    { name: "Villa Azzurra", location: "Amalfi Coast, Italy", link: "#" },
-    { name: "Villa Mirador", location: "Marbella, Spain", link: "#" }
-  ];
-
-  const workCards = [
-    {
-      title: "super in de markt",
-      client: "Jumbo",
-      tagTheme: "bg-[#FF5C00] text-black",
-      image: "/images/69f9ba37d4df03db9479a4e7_TRUUSxJUMBO_Gullie_%20groot.avif",
-      link: "#"
-    },
-    {
-      title: "Feestje bouwe? App Douwe",
-      client: "Douwe Egberts",
-      tagTheme: "bg-[#8B0000] text-white",
-      image: "/images/68a46f25779a71fac3a11903_SnapInsta.jpg",
-      link: "#"
-    },
-    {
-      title: "Skibidi school",
-      client: "Hema",
-      tagTheme: "bg-[#F0BEFA] text-black",
-      image: "/images/6880a344675f3a6144ed04df_01_HEMA_Back2School.avif",
-      link: "#"
-    }
-  ];
 
   // IntersectionObserver to observe sections and update navbar theme
   useEffect(() => {
@@ -93,31 +64,34 @@ export default function Navbar() {
           onMouseLeave={() => setIsWorkModalOpen(false)}
         >
           
-          {/* Work Drawer Modal */}
+          {/* Villas Drawer Modal */}
           {isWorkModalOpen && (
             <div className="modal-work absolute top-12 left-0 w-[calc(100vw-2rem)] sm:w-[20em] bg-white text-black rounded-3xl p-5 shadow-2xl z-40 animate-in fade-in zoom-in-95 duration-200">
               <div className="modal-work__list flex flex-col gap-3">
-                {workCards.map((card, index) => (
+                {villas.map((villa) => (
                   <Link
-                    key={index}
-                    href={card.link}
+                    key={villa.name}
+                    href={villa.link}
                     className="modal-work-card flex items-center gap-3 p-2 rounded-2xl hover:bg-neutral-100 transition-colors group text-decoration-none"
                     data-custom-cursor="click"
                   >
                     <div className="modal-work-card__image w-[4.5em] h-[4.5em] rounded-xl overflow-hidden relative flex-shrink-0 bg-neutral-200">
                       <img
-                        src={card.image}
-                        alt={card.title}
+                        src={villa.images[0]}
+                        alt={villa.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
                     <div className="modal-work-card__content flex flex-col items-start gap-1">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${card.tagTheme}`}>
-                        {card.client}
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${villa.theme}`}>
+                        {villa.location}
                       </span>
-                      <h3 className="modal-work-card__h3 text-sm font-bold leading-snug text-black group-hover:text-brand-orange transition-colors">
-                        {card.title}
+                      <h3 className="modal-work-card__h3 text-sm font-bold leading-snug capitalize text-black group-hover:text-brand-orange transition-colors">
+                        {villa.name}
                       </h3>
+                      <span className="text-[11px] font-medium text-neutral-500">
+                        {villa.price} / night · {villa.summary}
+                      </span>
                     </div>
                   </Link>
                 ))}
@@ -129,7 +103,7 @@ export default function Navbar() {
                   className="bold-btn bg-black text-white w-full h-[3.25em] rounded-2xl flex items-center justify-center font-extrabold text-sm tracking-wide hover:bg-neutral-800 transition-colors"
                   data-custom-cursor="click"
                 >
-                  <span>All our work</span>
+                  <span>All our villas</span>
                 </Link>
               </div>
             </div>
