@@ -1,8 +1,21 @@
 
 'use client';
 //File : components/CallUsIfYouNeed.jsx
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { villas } from '@/data/villas';
+
+// Where guests can reach us — used by the contact column below the cards
+const CONTACT = {
+  whatsapp: '31202101042',
+  email: 'stay@truus.co',
+  phone: '+31 20 210 1042',
+  address: ['papaverhof 21', '1032 LX amsterdam'],
+  maps: 'https://maps.app.goo.gl'
+};
+
+// "€320" -> 320
+const priceToNumber = (price) => Number(String(price).replace(/[^\d.]/g, '')) || 0;
 
 const cards = [
   {
@@ -172,6 +185,432 @@ function MobileCard({ card, index, totalCards }) {
           </ul>
         </div>
       </motion.div>
+    </div>
+  );
+}
+
+// Contact tile used in the column beside the booking form
+function ContactTile({ href, external, label, value, children }) {
+  return (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      className="contact-tile flex items-center gap-4 bg-white rounded-3xl border border-black/10 px-5 py-4 hover:border-black hover:shadow-lg transition-all group"
+      data-custom-cursor="click"
+    >
+      <span className="w-12 h-12 rounded-2xl bg-[#F2EFE9] text-black flex items-center justify-center shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
+        {children}
+      </span>
+
+      <span className="flex flex-col min-w-0">
+        <span className="text-[11px] font-extrabold capitalize tracking-tight text-neutral-500">
+          {label}
+        </span>
+        <span className="text-sm font-bold text-black leading-snug mt-0.5 whitespace-pre-line">
+          {value}
+        </span>
+      </span>
+
+      {/* Arrow, keeps the row visually balanced */}
+      <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 ml-auto shrink-0 text-neutral-400 group-hover:text-black group-hover:translate-x-0.5 transition-all">
+        <path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </a>
+  );
+}
+
+// Labelled field wrapper so every input lines up the same way
+function Field({ label, htmlFor, children, className = '' }) {
+  return (
+    <label htmlFor={htmlFor} className={`flex flex-col gap-1.5 ${className}`}>
+      <span className="text-[11px] font-extrabold capitalize tracking-tight text-neutral-500">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+// Custom villa dropdown — thumbnail, price and keyboard support
+function VillaSelect({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+  const wrapRef = useRef(null);
+
+  const selected = villas.find((v) => v.name === value) ?? villas[0];
+
+  // Click outside closes the panel
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  const pick = (villa) => {
+    onChange(villa.name);
+    setOpen(false);
+  };
+
+  const onKeyDown = (e) => {
+    if (!open && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      setHighlight(villas.findIndex((v) => v.name === value));
+      setOpen(true);
+      return;
+    }
+    if (!open) return;
+
+    if (e.key === 'Escape') { setOpen(false); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHighlight((i) => (i + 1) % villas.length); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); setHighlight((i) => (i - 1 + villas.length) % villas.length); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(villas[highlight]); }
+  };
+
+  return (
+    <div ref={wrapRef} className="villa-select relative">
+      {/* Trigger */}
+      <button
+        type="button"
+        onClick={() => { setHighlight(villas.findIndex((v) => v.name === value)); setOpen((o) => !o); }}
+        onKeyDown={onKeyDown}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`w-full h-16 rounded-2xl border bg-[#FBFAF8] pl-2 pr-4 flex items-center gap-3 text-left transition-colors ${
+          open ? 'border-black bg-white' : 'border-black/15 hover:border-black/40'
+        }`}
+        data-custom-cursor="click"
+      >
+        <img src={selected.images[0]} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0" />
+        <span className="flex flex-col min-w-0">
+          <span className="text-sm font-bold text-black capitalize truncate">{selected.name}</span>
+          <span className="text-[11px] font-medium text-neutral-500 truncate">
+            {selected.location} · {selected.price}/night
+          </span>
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" className={`w-4 h-4 ml-auto shrink-0 text-black transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>
+          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {/* Options */}
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Choose a villa"
+          className="villa-select__list absolute z-40 left-0 right-0 top-[calc(100%+0.5rem)] bg-white border border-black/10 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150"
+        >
+          {villas.map((villa, idx) => {
+            const isSelected = villa.name === value;
+            return (
+              <li key={villa.name} role="option" aria-selected={isSelected}>
+                <button
+                  type="button"
+                  onClick={() => pick(villa)}
+                  onMouseEnter={() => setHighlight(idx)}
+                  className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors ${
+                    highlight === idx ? 'bg-[#F2EFE9]' : 'hover:bg-[#F2EFE9]'
+                  }`}
+                  data-custom-cursor="click"
+                >
+                  <img src={villa.images[0]} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0" />
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-sm font-bold text-black capitalize truncate">{villa.name}</span>
+                    <span className="text-[11px] font-medium text-neutral-500 truncate">{villa.location}</span>
+                  </span>
+                  <span className="ml-auto flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-extrabold text-black">{villa.price}</span>
+                    {isSelected && (
+                      <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-black">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const inputClass =
+  'h-12 w-full rounded-2xl border border-black/15 bg-[#FBFAF8] px-4 text-sm font-bold text-black placeholder:font-medium placeholder:text-neutral-400 focus:border-black focus:bg-white outline-none transition-colors';
+
+function BookingBlock() {
+  const [today, setToday] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    villa: villas[0].name,
+    checkIn: '',
+    checkOut: '',
+    guests: 2,
+    name: '',
+    email: '',
+    phone: '',
+    notes: ''
+  });
+
+  // Computed on the client so the prerendered HTML doesn't bake in a build date
+  useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
+
+  const set = (key) => (e) => {
+    setSubmitted(false);
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  };
+
+  const selectedVilla = villas.find((v) => v.name === form.villa) ?? villas[0];
+  const nightly = priceToNumber(selectedVilla.price);
+
+  const nights =
+    form.checkIn && form.checkOut
+      ? Math.max(0, Math.round((new Date(form.checkOut) - new Date(form.checkIn)) / 86400000))
+      : 0;
+
+  const subtotal = nights * nightly;
+  const cleaningFee = nights > 0 ? 75 : 0;
+  const total = subtotal + cleaningFee;
+
+  const datesValid = nights > 0;
+  const canPay = datesValid && form.name.trim() && form.email.trim();
+
+  const whatsappBooking = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+    `Hi! I'd like to book ${selectedVilla.name}` +
+      (datesValid ? ` from ${form.checkIn} to ${form.checkOut} for ${form.guests} guests.` : '.')
+  )}`;
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (!canPay) return;
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="booking w-full max-w-[1400px] mx-auto mt-24 md:mt-36">
+
+      {/* Heading */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="text-center max-w-3xl mx-auto mb-12 md:mb-16"
+      >
+        <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-black font-epilogue">
+          book your{' '}
+          <span className="relative inline-block">
+            <em className="font-serif italic font-normal text-black">stay:</em>
+            <div className="absolute -bottom-3 left-0 w-full text-black pointer-events-none">
+              <svg viewBox="0 0 178 12" fill="none" className="w-full h-full">
+                <path d="M1 9.5C59.3 4.2 118.2 2.2 177 1.8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M34 11C72.1 8.8 110.4 7.8 148.5 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </div>
+          </span>
+        </h2>
+        <p className="text-sm sm:text-base font-medium text-neutral-600 mt-8">
+          pick your dates, or just message us — we answer fast.
+        </p>
+      </motion.div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-6 lg:gap-8 items-stretch">
+
+        {/* Contact Options — stretches to the same height as the form beside it */}
+        <div className="flex flex-col gap-3 h-full">
+          <ContactTile
+            href={`https://wa.me/${CONTACT.whatsapp}`}
+            external
+            label="whatsapp"
+            value={`${CONTACT.phone}\nfastest way to reach us`}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.16c-.24.68-1.4 1.3-1.95 1.35-.5.05-.98.24-3.3-.69-2.78-1.1-4.55-3.93-4.69-4.11-.14-.19-1.12-1.49-1.12-2.84s.71-2.02.96-2.29c.25-.28.55-.35.73-.35h.53c.17 0 .4-.6.62.48.24.57.8 1.98.87 2.13.7.14.12.31.02.5-.9.19-.14.31-.28.47l-.42.49c-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.81.88-1.09.19-.28.37-.24.62-.14.25.09 1.61.76 1.89.9.28.14.46.21.53.33.07.11.07.66-.17 1.34z" />
+            </svg>
+          </ContactTile>
+
+          <ContactTile
+            href={`mailto:${CONTACT.email}`}
+            label="email"
+            value={`${CONTACT.email}\nreply within a few hours`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+              <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M4 8l7.2 5a1.5 1.5 0 0 0 1.6 0L20 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </ContactTile>
+
+          <ContactTile
+            href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}
+            label="phone"
+            value={`${CONTACT.phone}\ndaily 09:00 – 20:00 CET`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+              <path d="M5 4h3l1.6 4-2 1.4a12 12 0 0 0 5.6 5.6l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+          </ContactTile>
+
+          <ContactTile
+            href={CONTACT.maps}
+            external
+            label="address"
+            value={`${CONTACT.address[0]}\n${CONTACT.address[1]}`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+              <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <circle cx="12" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.8" />
+            </svg>
+          </ContactTile>
+
+  
+        </div>
+
+        {/* Booking Form */}
+        <form
+          onSubmit={onSubmit}
+          className="booking__form bg-white rounded-[28px] sm:rounded-[32px] border border-black/10 shadow-xl p-4 sm:p-8 flex flex-col gap-4 sm:gap-5"
+        >
+          <Field label="villa">
+            <VillaSelect
+              value={form.villa}
+              onChange={(name) => {
+                setSubmitted(false);
+                setForm((prev) => ({ ...prev, villa: name }));
+              }}
+            />
+          </Field>
+
+          {/* Dates */}
+          <div className="rounded-3xl bg-[#F2EFE9] border border-black/10 p-4 sm:p-5">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[11px] font-extrabold capitalize tracking-tight text-neutral-500">
+                your dates
+              </span>
+              <span className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
+                datesValid ? 'bg-black text-white' : 'bg-black/10 text-neutral-500'
+              }`}>
+                {datesValid ? `${nights} night${nights > 1 ? 's' : ''}` : 'select dates'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="check in" htmlFor="check-in">
+                <input
+                  id="check-in"
+                  type="date"
+                  value={form.checkIn}
+                  min={today || undefined}
+                  onChange={set('checkIn')}
+                  className={inputClass}
+                  required
+                />
+              </Field>
+              <Field label="check out" htmlFor="check-out">
+                <input
+                  id="check-out"
+                  type="date"
+                  value={form.checkOut}
+                  min={form.checkIn || today || undefined}
+                  onChange={set('checkOut')}
+                  className={inputClass}
+                  required
+                />
+              </Field>
+            </div>
+
+            {form.checkIn && form.checkOut && !datesValid && (
+              <p className="text-xs font-bold text-[#9E1B44] mt-3">
+                check out has to be after check in.
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="guests" htmlFor="guests">
+              <input id="guests" type="number" min="1" max="12" value={form.guests} onChange={set('guests')} className={inputClass} />
+            </Field>
+            <Field label="phone" htmlFor="phone">
+              <input id="phone" type="tel" value={form.phone} onChange={set('phone')} placeholder="+31 6 …" className={inputClass} />
+            </Field>
+            <Field label="full name" htmlFor="name">
+              <input id="name" type="text" value={form.name} onChange={set('name')} placeholder="Sanne de Vries" className={inputClass} required />
+            </Field>
+            <Field label="email" htmlFor="email">
+              <input id="email" type="email" value={form.email} onChange={set('email')} placeholder="you@email.com" className={inputClass} required />
+            </Field>
+          </div>
+
+          <Field label="anything we should know?" htmlFor="notes">
+            <textarea
+              id="notes"
+              rows={3}
+              value={form.notes}
+              onChange={set('notes')}
+              placeholder="late arrival, extra bed, dietary wishes…"
+              className={`${inputClass} h-auto py-3 resize-none`}
+            />
+          </Field>
+
+          {/* Price Summary */}
+          <div className="rounded-3xl bg-[#F2EFE9] border border-black/10 p-4 sm:p-5 flex flex-col gap-2">
+            <div className="flex items-center justify-between text-sm font-medium text-neutral-700">
+              <span>
+                {selectedVilla.price} × {nights || 0} night{nights === 1 ? '' : 's'}
+              </span>
+              <span className="font-bold text-black">€{subtotal}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm font-medium text-neutral-700">
+              <span>cleaning fee</span>
+              <span className="font-bold text-black">€{cleaningFee}</span>
+            </div>
+            <div className="flex items-center justify-between border-t border-black/15 pt-3 mt-1">
+              <span className="text-base font-black tracking-tight text-black">total</span>
+              <span className="text-2xl font-black tracking-tight text-black">€{total}</span>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <button
+              type="submit"
+              disabled={!canPay}
+              className="flex-1 px-6 py-4 sm:py-[1.15rem] min-h-[3.25rem] sm:min-h-[3.8rem] rounded-2xl bg-black border-2 border-black text-white flex items-center justify-center gap-2 font-extrabold text-[13px] sm:text-sm tracking-tight leading-none whitespace-nowrap hover:bg-neutral-800 hover:border-neutral-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+              data-custom-cursor="click"
+            >
+              <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 shrink-0">
+                <rect x="2.5" y="5" width="19" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M2.5 10h19" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+              pay {total > 0 ? `€${total}` : ''} &amp; confirm
+            </button>
+
+            <a
+              href={whatsappBooking}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 px-6 py-4 sm:py-[1.15rem] min-h-[3.25rem] sm:min-h-[3.8rem] rounded-2xl border-2 border-black text-black flex items-center justify-center font-extrabold text-[13px] sm:text-sm tracking-tight leading-none whitespace-nowrap hover:bg-black hover:text-white transition-colors"
+              data-custom-cursor="click"
+            >
+              book on whatsapp
+            </a>
+          </div>
+
+          {submitted && (
+            <p className="text-sm font-bold text-[#2D7864] bg-[#2D7864]/10 rounded-2xl px-4 py-3">
+              Thanks {form.name.split(' ')[0]} — request noted for {selectedVilla.name},{' '}
+              {form.checkIn} → {form.checkOut}. Payment isn&apos;t connected yet, so we&apos;ll confirm by email.
+            </p>
+          )}
+
+          <p className="text-[11px] font-medium text-neutral-500 text-center">
+            no charge until we confirm availability · free cancellation up to 48h
+          </p>
+        </form>
+      </div>
     </div>
   );
 }
@@ -421,6 +860,9 @@ export default function CallUsIfYouNeed() {
             })}
           </div>
         </div>
+
+        {/* Contact Options & Booking Form */}
+        <BookingBlock />
 
       </div>
     </section>

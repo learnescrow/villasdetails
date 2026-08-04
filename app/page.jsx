@@ -10,6 +10,7 @@ import WeAreAYoungFutureProofTeam from '@/components/WeAreAYoungFutureProofTeam'
 import CallUsIfYouNeed from '@/components/CallUsIfYouNeed';
 // import ProudToHaveWorkedWith from '@/components/ProudToHaveWorkedWith';
 import Footer from '@/components/Footer';
+import FloatingWhatsapp from '@/components/FloatingWhatsapp';
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
       <CallUsIfYouNeed />
       {/* <ProudToHaveWorkedWith /> */}
       <Footer />
+      <FloatingWhatsapp />
     </main>
   );
 }

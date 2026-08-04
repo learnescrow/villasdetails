@@ -91,7 +91,7 @@ export default function SuperInDeMarkt() {
         </div>
 
         {/* Fanned Cards Stack Deck */}
-        <div className="flick-group relative w-full flex items-center justify-center min-h-[420px] sm:min-h-[500px] md:min-h-[560px] my-4">
+        <div className="flick-group relative w-full flex items-center justify-center min-h-[500px] sm:min-h-[620px] md:min-h-[700px] my-4">
 
           {/* Left White Scribble SVG */}
           <div className="flick-group__blob-scribble-svg absolute left-2 sm:left-12 md:left-24 top-8 w-16 sm:w-24 md:w-32 h-auto text-white pointer-events-none z-0 opacity-90">
@@ -139,7 +139,7 @@ export default function SuperInDeMarkt() {
                   }}
                   data-custom-cursor="drag"
                 >
-                  <div className={`relative w-[180px] sm:w-[230px] md:w-[270px] aspect-[9/14] rounded-3xl overflow-hidden bg-neutral-900 shadow-2xl transition-all ${
+                  <div className={`relative w-[230px] sm:w-[300px] md:w-[360px] aspect-[9/14] rounded-3xl overflow-hidden bg-neutral-900 shadow-2xl transition-all ${
                     isCenter ? 'border-4 border-white shadow-[0_20px_50px_rgba(0,0,0,0.8)]' : 'border border-neutral-700 brightness-90 hover:brightness-100'
                   }`}>
                     <img
