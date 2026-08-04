@@ -1,5 +1,5 @@
 'use client';
-
+//File  : components/Footer.jsx
 import { useState, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -8,13 +8,20 @@ export default function Footer() {
   const [isCreditsOpen, setIsCreditsOpen] = useState(false);
   const footerRef = useRef(null);
 
+  const villas = [
+    { name: "villa serena", location: "Ubud, Bali", link: "#" },
+    { name: "villa azzurra", location: "Amalfi Coast, Italy", link: "#" },
+    { name: "villa mirador", location: "Marbella, Spain", link: "#" }
+  ];
+
   const { scrollYProgress } = useScroll({
     target: footerRef,
     offset: ["start end", "end end"]
   });
 
-  const logoPathLength = useTransform(scrollYProgress, [0.3, 0.95], [0, 1]);
   const logoOpacity = useTransform(scrollYProgress, [0.2, 0.6], [0, 1]);
+  // Wordmark rises and settles as the footer scrolls into view
+  const logoY = useTransform(scrollYProgress, [0.2, 0.7], [40, 0]);
 
   return (
     <footer data-nav-theme="dark" ref={footerRef} className="footer bg-[#F2EFE9] px-4 py-8 md:px-8 md:py-12 text-white font-sans relative">
@@ -31,29 +38,48 @@ export default function Footer() {
         {/* Top Info Grid - 2 Columns on md screen, 3 Columns on lg screen matching uploaded screenshot */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12 mb-16 md:mb-24 relative z-20">
           
-          {/* Column 1: looking for a job? */}
+          {/* Column 1: our villas */}
           <div className="flex flex-col items-start gap-4">
             <span className="bg-white text-black px-3.5 py-1 rounded-full text-xs font-extrabold tracking-tight uppercase whitespace-nowrap shadow-sm">
-              looking for a job?
+              our villas
             </span>
-            <a
-              href="mailto:hello@truus.co"
-              className="text-2xl sm:text-3xl font-black tracking-tight text-white hover:opacity-85 transition-opacity font-epilogue border-b-2 border-white/40 pb-0.5"
-              data-custom-cursor="click"
-            >
-              ervaren account manager
-            </a>
+            <div className="flex flex-col items-start gap-3">
+              {villas.map((villa) => (
+                <a
+                  key={villa.name}
+                  href={villa.link}
+                  className="group flex flex-col items-start"
+                  data-custom-cursor="click"
+                >
+                  <span className="text-2xl sm:text-3xl font-black tracking-tight text-white group-hover:opacity-85 transition-opacity font-epilogue border-b-2 border-white/40 pb-0.5">
+                    {villa.name}
+                  </span>
+                  <span className="text-xs text-white/75 font-medium mt-1">
+                    {villa.location}
+                  </span>
+                </a>
+              ))}
+            </div>
+            <p className="text-xs text-white/80 font-medium max-w-xs">
+              want to rent out your home?{' '}
+              <a href="mailto:hosts@truus.co" className="underline underline-offset-2 font-bold">
+                become a host
+              </a>
+            </p>
           </div>
 
-          {/* Column 2: office */}
+          {/* Column 2: rentals office */}
           <div className="flex flex-col items-start gap-3">
             <span className="bg-white text-black px-3.5 py-1 rounded-full text-xs font-extrabold tracking-tight uppercase whitespace-nowrap shadow-sm">
-              office
+              rentals office
             </span>
             <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white font-epilogue leading-tight m-0">
               papaverhof 21<br />
               1032 LX amsterdam
             </h3>
+            <p className="text-sm text-white/85 font-medium max-w-xs">
+              check-in desk open daily 09:00 – 20:00 CET
+            </p>
             <a
               href="https://maps.app.goo.gl"
               target="_blank"
@@ -65,20 +91,20 @@ export default function Footer() {
             </a>
           </div>
 
-          {/* Column 3: contact (Placed below Column 1 on md screen, 3rd col on lg screen) */}
+          {/* Column 3: bookings (Placed below Column 1 on md screen, 3rd col on lg screen) */}
           <div className="flex flex-col items-start gap-2 md:col-span-1 lg:col-span-1 mt-4 md:mt-0">
             <span className="bg-white text-black px-3.5 py-1 rounded-full text-xs font-extrabold tracking-tight uppercase whitespace-nowrap shadow-sm">
-              contact
+              bookings
             </span>
-            
+
             <a
-              href="mailto:hello@truus.co"
+              href="mailto:stay@truus.co"
               className="text-2xl sm:text-3xl font-black tracking-tight text-white hover:opacity-85 transition-opacity font-epilogue border-b-2 border-white/40 pb-0.5"
               data-custom-cursor="click"
             >
-              hello@truus.co
+              stay@truus.co
             </a>
-            
+
             <a
               href="https://wa.me/31202101042"
               target="_blank"
@@ -86,11 +112,11 @@ export default function Footer() {
               className="text-2xl sm:text-3xl font-black tracking-tight text-white hover:opacity-85 transition-opacity font-epilogue border-b-2 border-white/40 pb-0.5"
               data-custom-cursor="click"
             >
-              send us a whatsapp*
+              check availability*
             </a>
-            
+
             <p className="text-xs text-white/80 font-medium mt-1 max-w-xs">
-              *we&apos;re millennials and gen-z: please do not call us.
+              *whatsapp us for last minute dates, long stays and group bookings.
             </p>
 
             {/* Social Icons (LinkedIn, Instagram, TikTok) */}
@@ -145,19 +171,45 @@ export default function Footer() {
         {/* Bottom Giant "truus" Handwritten Logo & Animated Sticker Badges matching md screen screenshot */}
         <div className="relative w-full pt-12 pb-4 flex items-center justify-center min-h-[220px] sm:min-h-[280px]">
           
-          {/* Handwritten Logo SVG */}
+          {/* Giant Villas Wordmark */}
           <motion.div
-            style={{ opacity: logoOpacity }}
-            className="w-full text-[#F0EBE6] pointer-events-none"
+            style={{ opacity: logoOpacity, y: logoY }}
+            className="w-full text-[#F0EBE6] pointer-events-none flex items-center justify-center"
           >
+            {/* SVG text so the wordmark always scales to the full card width */}
+            <svg
+              viewBox="0 0 680 300"
+              className="footer__wordmark w-full h-auto overflow-visible"
+              role="img"
+              aria-label="villas"
+            >
+              <text
+                x="340"
+                y="235"
+                textAnchor="middle"
+                textLength="660"
+                lengthAdjust="spacingAndGlyphs"
+                fontFamily="Lora, serif"
+                fontStyle="italic"
+                fontWeight="500"
+                fontSize="300"
+                fill="currentColor"
+              >
+                villas
+              </text>
+            </svg>
+          </motion.div>
+
+          {/* Old truus lettering — kept for reference, git has the original too
+          <motion.div className="w-full text-[#F0EBE6] pointer-events-none">
             <svg viewBox="0 0 1368 304" fill="none" className="w-full h-auto">
               <motion.path
                 d="M64.5673 100.333L31.6022 100.333C24.1418 100.333 16.8004 98.0158 10.8622 93.4291C5.80406 89.5263 1.12647 83.6199 0.175091 74.889C-1.70387 57.6445 11.6947 57.4031 32.9262 57.4031C35.4235 57.4031 37.9288 57.5399 40.4262 57.5399L86.8136 57.5399L109.615 15.8972C109.615 15.8972 114.189 5.43627 132.424 1.33235C139.988 -0.373589 147.821 -0.397729 155.439 1.01048C155.439 1.01048 185.566 7.69745 174.586 32.0956L163.217 56.3892L254.446 56.3892C271.055 56.3892 280.284 72.2094 272.126 83.3061C271.919 83.5877 271.729 83.8855 271.483 84.151C256.483 100.583 216.764 100.341 216.764 100.341L143.191 100.341L110.915 164.869C107.68 171.315 105.286 178.179 103.986 185.292C101.512 198.827 101.941 217.472 119.874 225.269C149.557 238.169 187.128 198.666 187.128 198.666L279.816 113.257C287.585 106.103 296.766 100.655 306.819 97.6215C321.335 93.2359 340.3 92.8416 352.414 113.063C352.414 113.063 376.515 109.507 388.677 108.203C405.286 106.417 422.657 109.129 428.793 128.103C434.93 147.078 420.778 161.997 420.778 161.997L385.482 200.976C385.482 200.976 369.935 217.174 378.64 222.952C386.473 228.158 420.746 236.157 468.592 188.318C478.17 179 492.805 162.584 499.155 154.344C512.118 137.518 547.485 91.9565 591.803 106.127C591.803 106.127 612.734 110.818 599.779 135.048L571.785 185.309C569.644 189.155 567.995 193.275 567.044 197.58C565.569 204.219 565.252 212.901 571.285 218.333C571.285 218.333 591.193 237.058 635.123 192.881L673.503 151.882C679.711 145.251 687.226 139.988 695.646 136.746C703.035 133.897 711.954 132.231 720.62 135.04C720.62 135.04 743.191 138.403 741.138 175.524L741.138 198.658C741.138 198.658 738.815 235.32 790.157 203.285C790.157 203.285 826.349 183.353 866.529 131.563C866.529 131.563 885.477 101.733 927.361 104.928C931.682 105.258 935.955 106.191 939.951 107.897C945.588 110.311 952.509 113.981 954.69 123.613C955.142 125.593 954.824 129.721 951.796 134.927L949.956 138.379C944.74 148.18 940.522 154.497 935.036 164.145C931.349 170.631 928.21 176.916 923.286 187.039C919.893 194.015 909.705 213.577 924.658 220.634C942.782 229.188 969.317 209.546 983.936 195.182L1022.69 154.698C1022.69 154.698 1048.13 124.595 1070.57 133.881C1070.57 133.881 1098.1 141.63 1092.23 189.404C1092.23 189.404 1089.15 213.843 1102.49 217.166C1115.81 220.49 1153.32 214.728 1189.12 181.309C1217.27 155.028 1232.86 135.032 1238.25 127.685C1241.32 123.5 1244.71 119.565 1248.47 116.025C1259.64 105.507 1281.5 89.6792 1308.21 94.5315C1313.57 95.5052 1318.34 98.6757 1321.04 103.48C1324.2 109.121 1325.75 118.141 1319.07 131.571C1319.07 131.571 1389.65 190.515 1360.11 239.15C1340.13 272.046 1292.06 299.341 1252.7 303.719C1230.75 306.157 1202.42 292.332 1195.96 278.484C1195.96 278.484 1190.99 269.825 1199.38 261.134C1210.63 249.482 1224.45 239.158 1224.45 239.158C1224.45 239.158 1247.56 222.316 1266.65 236.004C1268.57 237.38 1270.69 238.45 1272.92 239.182C1278.6 241.057 1286.83 241.299 1285.74 226.324C1285.27 219.87 1283.17 213.658 1279.85 208.138C1274.18 198.723 1265.18 187.296 1255.24 179C1255.24 179 1129.85 317.342 1048.92 283.102C1048.92 283.102 1022.53 272.987 1020.41 229.888C1020.41 229.888 939.674 301.61 891.605 301.61C843.537 301.61 825.628 275.088 822.068 241.46C822.068 241.46 753.466 291.198 710.361 291.198C679.829 291.198 674.05 271.998 667.041 228.73C667.041 228.73 594.222 308.957 529.108 299.293C463.994 289.628 469.837 242.61 469.837 242.61C469.837 242.61 396.201 306.39 330.762 302.761C330.762 302.761 294.895 302.544 283.177 277.751C272.768 255.743 282.678 236.801 295.434 218.317C311.711 194.731 315.952 190.555 315.952 190.555C315.952 190.555 330.072 174.823 323.928 168.579C318.355 162.914 308.135 168.482 300.58 174.115C295.886 177.616 291.621 181.671 287.784 186.113C269.866 206.858 176.814 308.667 81.1292 302.761C-25.3773 296.187 25.2121 177.213 36.6762 154.698"
                 fill="currentColor"
-                style={{ pathLength: logoPathLength }}
               />
             </svg>
           </motion.div>
+          */}
 
           {/* Sticker 1: BAM (Orange starburst on left side) */}
           <motion.div
@@ -165,7 +217,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -15 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
-            className="absolute top-[40%] left-[-1%] md:top-[42%] md:left-[0%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            className="hidden absolute top-[40%] left-[-1%] md:top-[42%] md:left-[0%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <Image
@@ -183,7 +235,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -6 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.2 }}
-            className="absolute top-[35%] left-[36%] md:top-[38%] md:left-[38%] w-14 sm:w-16 md:w-20 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            className="hidden absolute top-[35%] left-[36%] md:top-[38%] md:left-[38%] w-14 sm:w-16 md:w-20 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <svg viewBox="0 0 162 129" fill="none" className="w-full h-auto drop-shadow-lg">
@@ -197,7 +249,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: 12 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.3 }}
-            className="absolute top-[32%] right-[2%] md:top-[34%] md:right-[3%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
+            className="hidden absolute top-[32%] right-[2%] md:top-[34%] md:right-[3%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-slow hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <Image
@@ -215,7 +267,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -6 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.4 }}
-            className="absolute bottom-[2%] left-[22%] md:left-[23%] w-16 sm:w-20 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            className="hidden absolute bottom-[2%] left-[22%] md:left-[23%] w-16 sm:w-20 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <Image
@@ -233,7 +285,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: 6 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.5 }}
-            className="absolute bottom-[6%] left-[46%] md:left-[47%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            className="hidden absolute bottom-[6%] left-[46%] md:left-[47%] w-14 sm:w-18 md:w-22 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <Image
@@ -251,7 +303,7 @@ export default function Footer() {
             whileInView={{ scale: 1, y: 0, opacity: 1, rotate: -12 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.6 }}
-            className="absolute bottom-[6%] right-[10%] md:right-[12%] w-14 sm:w-18 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
+            className="hidden absolute bottom-[6%] right-[10%] md:right-[12%] w-14 sm:w-18 md:w-24 z-30 cursor-pointer animate-float-reverse hover:scale-125 transition-transform"
             data-custom-cursor="click"
           >
             <Image
@@ -265,14 +317,7 @@ export default function Footer() {
 
         </div>
 
-        {/* Credits Pill Badge at Bottom-Right matching Webflow */}
-        <button
-          onClick={() => setIsCreditsOpen(true)}
-          className="absolute bottom-3 right-4 bg-black text-white px-3.5 py-1 rounded-full text-xs font-extrabold lowercase z-40 hover:bg-neutral-900 hover:scale-105 transition-all shadow-md"
-          data-custom-cursor="click"
-        >
-          credits
-        </button>
+       
 
       </motion.div>
 
@@ -304,16 +349,16 @@ export default function Footer() {
               <div className="flex flex-col gap-4 text-sm font-medium leading-relaxed">
                 <div>
                   <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Concept & Direction</h4>
-                  <p className="font-bold text-base">Truus Studio Amsterdam</p>
+                  <p className="font-bold text-base">Truus Home Rentals, Amsterdam</p>
                 </div>
                 <div>
                   <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Typography</h4>
                   <p className="font-bold text-base">DM Sans, Epilogue, Lora</p>
                 </div>
                 <div>
-                  <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Brands & Clients</h4>
+                  <h4 className="font-extrabold uppercase text-xs tracking-wider opacity-60 mb-1">Destinations</h4>
                   <p className="text-neutral-800">
-                    Jumbo, Douwe Egberts, HEMA, KFC, Netflix, Bol.com, Swapfiets, Oxxio, ANWB, Ace & Tate, Naïf, Smoothiebox, Cheaptickets.
+                    Bali, Amalfi Coast, Marbella, Lake Como, Algarve, Mykonos, Ibiza, Tulum, Provence, Tuscany, Santorini, Cape Town.
                   </p>
                 </div>
               </div>

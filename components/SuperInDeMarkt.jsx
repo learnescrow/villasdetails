@@ -1,58 +1,98 @@
 'use client';
+//File : components/SuperInDeMarkt.jsx
+//Gallery section — every photo from every villa in one swipeable fanned deck
+import { useState, useRef, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { galleryImages, villas } from '@/data/villas';
+import VillaLightbox from '@/components/VillaLightbox';
 
-import { useState } from 'react';
+// How many cards stay visible on each side of the active one
+const VISIBLE_SIDE = 3;
+// Horizontal drag distance (px) that counts as a swipe
+const SWIPE_THRESHOLD = 60;
 
 export default function SuperInDeMarkt() {
-  const [activeIndex, setActiveIndex] = useState(2);
+  const [activeIndex, setActiveIndex] = useState(Math.floor(galleryImages.length / 2));
+  const [dragX, setDragX] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const cardsData = [
-    {
-      title: "Netflix Socials",
-      client: "Netflix",
-      image: "/images/6867e08349ee400c76db25bb_1.avif",
-      theme: "bg-red-600 text-white",
-      tag: "netflix"
-    },
-    {
-      title: "Skibidi school",
-      client: "Hema",
-      image: "/images/6880a344675f3a6144ed04df_01_HEMA_Back2School.avif",
-      theme: "bg-[#F0BEFA] text-black",
-      tag: "hema"
-    },
-    {
-      title: "super in de markt",
-      client: "Jumbo",
-      image: "/images/69f9ba37d4df03db9479a4e7_TRUUSxJUMBO_Gullie__groot.avif",
-      videoUrl: "https://player.vimeo.com/video/1189319736?h=f672f63079",
-      theme: "bg-[#FF5C00] text-black",
-      tag: "jumbo"
-    },
-    {
-      title: "Feestje bouwe? App Douwe",
-      client: "Douwe Egberts",
-      image: "/images/68a46f25779a71fac3a11903_SnapInsta.jpg",
-      theme: "bg-[#8B0000] text-white",
-      tag: "douwe egberts"
-    },
-    {
-      title: "Ferry",
-      client: "Netflix",
-      image: "/images/68668b10ee9a57f9367edf77_Ferry.avif",
-      theme: "bg-red-600 text-white",
-      tag: "ferry"
-    }
-  ];
+  const dragStartX = useRef(null);
+  const dragStartY = useRef(null);
+  const isDragging = useRef(false);
+  const deckRef = useRef(null);
 
-  const activeCard = cardsData[activeIndex];
+  const total = galleryImages.length;
+  const activeCard = galleryImages[activeIndex];
+
+  const goTo = (next) => setActiveIndex(((next % total) + total) % total);
+
+  // Touch / mouse drag to flick through the deck
+  const onPointerDown = (e) => {
+    dragStartX.current = e.clientX;
+    dragStartY.current = e.clientY;
+    isDragging.current = true;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!isDragging.current || dragStartX.current === null) return;
+    const deltaX = e.clientX - dragStartX.current;
+    const deltaY = e.clientY - dragStartY.current;
+    // Let the page scroll if the gesture is mostly vertical
+    if (Math.abs(deltaY) > Math.abs(deltaX) * 1.5) return;
+    setDragX(deltaX);
+  };
+
+  const onPointerUp = () => {
+    if (!isDragging.current) return;
+    if (dragX <= -SWIPE_THRESHOLD) goTo(activeIndex + 1);
+    else if (dragX >= SWIPE_THRESHOLD) goTo(activeIndex - 1);
+    isDragging.current = false;
+    dragStartX.current = null;
+    dragStartY.current = null;
+    setDragX(0);
+  };
+
+  // Arrow keys when the deck has focus
+  useEffect(() => {
+    const node = deckRef.current;
+    if (!node) return;
+
+    const onKeyDown = (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(activeIndex - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(activeIndex + 1); }
+    };
+
+    node.addEventListener('keydown', onKeyDown);
+    return () => node.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex]);
 
   return (
-    <section data-nav-theme="dark"  className="flick bg-black text-white py-24 md:py-36 px-4 relative overflow-hidden flex flex-col items-center justify-center min-h-screen">
+    <section data-nav-theme="dark" className="flick bg-black text-white py-24 md:py-36 px-4 relative overflow-hidden flex flex-col items-center justify-center min-h-screen">
       <div className="container max-w-[1400px] mx-auto flex flex-col items-center relative z-10">
-        
+
+        {/* Section Heading */}
+        <div className="text-center max-w-3xl mb-6 md:mb-10">
+          <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white font-epilogue">
+            the{' '}
+            <span className="relative inline-block">
+              <em className="font-serif italic font-normal text-white">gallery:</em>
+              <div className="absolute -bottom-3 left-0 w-full text-white pointer-events-none">
+                <svg viewBox="0 0 178 12" fill="none" className="w-full h-full">
+                  <path d="M1 9.5C59.3 4.2 118.2 2.2 177 1.8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M34 11C72.1 8.8 110.4 7.8 148.5 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+              </div>
+            </span>
+          </h2>
+          <p className="text-sm sm:text-base text-white/70 font-medium mt-8">
+            every room, every view — swipe through all {total} photos of our villas.
+          </p>
+        </div>
+
         {/* Fanned Cards Stack Deck */}
         <div className="flick-group relative w-full flex items-center justify-center min-h-[420px] sm:min-h-[500px] md:min-h-[560px] my-4">
-          
+
           {/* Left White Scribble SVG */}
           <div className="flick-group__blob-scribble-svg absolute left-2 sm:left-12 md:left-24 top-8 w-16 sm:w-24 md:w-32 h-auto text-white pointer-events-none z-0 opacity-90">
             <svg viewBox="0 0 80 109" fill="none" className="w-full h-full">
@@ -60,87 +100,67 @@ export default function SuperInDeMarkt() {
             </svg>
           </div>
 
-          {/* Right Lime Starburst Blob SVG */}
-          <div className="flick-group__blob-back-svg absolute right-0 sm:right-6 md:right-16 top-1/2 -translate-y-1/2 w-[280px] sm:w-[380px] md:w-[460px] h-auto pointer-events-none z-0">
-            <svg viewBox="0 0 449 458" fill="none" className="w-full h-full text-brand-lime">
-              <path d="M404.776 223.259C398.804 258.396 403.743 292.836 415.688 327.792C416.361 329.723 417.484 333.136 416.339 334.169L416.226 334.281C415.328 335.201 413.218 335.089 410.638 334.664C398.922 332.748 387.123 331.066 375.467 329.697C341.312 325.688 307.014 329.243 273.203 335.914C244.595 341.562 216.516 349.034 189.043 358.948C162.247 368.618 139.756 384.341 123.639 407.723C116.892 417.514 111.411 427.674 105.86 438.006C104.996 439.616 104.041 441.258 103.048 442.84C102.055 444.423 100.372 446.549 98.7185 446.128C97.108 445.717 97.4332 443.238 97.5927 441.976C98.4112 435.539 99.4187 429.07 100.569 422.665C103.42 406.828 107.037 391.077 109.923 375.147C112.59 360.418 114.739 345.589 116.143 330.686C117.439 316.924 117.818 303.084 117.785 289.288C117.752 275.492 116.848 261.705 115.08 247.997C112.879 230.89 109.091 213.987 103.228 197.683C95.2758 175.57 82.5273 156.402 65.6151 140.231C50.5658 125.845 32.7483 115.176 13.9167 106.634C8.42345 104.143 2.76632 101.993 0.22238 95.8329C-0.781682 93.402 0.812497 90.9575 2.87321 89.6582C4.93393 88.3589 7.46083 88.2046 9.87702 88.3377C18.6651 88.8213 27.4243 89.606 36.1983 90.5239C61.4235 93.1619 86.6341 96.6579 111.758 100.868C137.954 105.259 164.084 110.158 190.23 115.304C216.376 120.45 242.537 125.844 268.698 131.238C294.86 136.632 321.021 142.026 347.183 147.42" stroke="currentColor" fill="currentColor" opacity="0.35" />
-            </svg>
-          </div>
 
-          {/* Fanned Stack Cards Container */}
-          <div className="relative flex items-center justify-center z-10 scale-90 sm:scale-100 transition-transform">
-            
-            {cardsData.map((card, idx) => {
+          {/* Swipeable Fanned Stack Container */}
+          <div
+            ref={deckRef}
+            tabIndex={0}
+            role="group"
+            aria-label="Villa photo gallery — swipe or use arrow keys"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onPointerLeave={onPointerUp}
+            className="relative flex items-center justify-center z-10 scale-90 sm:scale-100 transition-transform touch-pan-y outline-none cursor-grab active:cursor-grabbing"
+          >
+
+            {galleryImages.map((card, idx) => {
               const offset = idx - activeIndex;
               const isCenter = idx === activeIndex;
+              const isOffscreen = Math.abs(offset) > VISIBLE_SIDE;
 
-              let rotateDeg = offset * 6.5;
-              let translateX = offset * 55;
-              let translateY = Math.abs(offset) * 12;
-              let zIndex = 30 - Math.abs(offset) * 5;
+              const rotateDeg = offset * 6.5;
+              const translateX = offset * 55 + (isCenter ? dragX : dragX * 0.4);
+              const translateY = Math.abs(offset) * 12;
+              const zIndex = 30 - Math.abs(offset) * 5;
 
               return (
                 <div
-                  key={idx}
-                  onClick={() => setActiveIndex(idx)}
-                  className="flick-card absolute transition-all duration-500 ease-out cursor-pointer group select-none"
+                  key={`${card.image}-${idx}`}
+                  onClick={() => { if (Math.abs(dragX) < 5) goTo(idx); }}
+                  className={`flick-card absolute ease-out cursor-pointer group select-none ${
+                    isDragging.current ? 'transition-none' : 'transition-all duration-500'
+                  } ${isOffscreen ? 'pointer-events-none' : ''}`}
                   style={{
                     transform: `translateX(${translateX}px) translateY(${translateY}px) rotate(${rotateDeg}deg) ${isCenter ? 'scale(1.06)' : 'scale(0.92)'}`,
                     zIndex: zIndex,
-                    opacity: Math.abs(offset) > 2 ? 0.4 : 1,
+                    opacity: isOffscreen ? 0 : Math.abs(offset) > 2 ? 0.4 : 1,
                   }}
-                  data-custom-cursor="click"
+                  data-custom-cursor="drag"
                 >
                   <div className={`relative w-[180px] sm:w-[230px] md:w-[270px] aspect-[9/14] rounded-3xl overflow-hidden bg-neutral-900 shadow-2xl transition-all ${
                     isCenter ? 'border-4 border-white shadow-[0_20px_50px_rgba(0,0,0,0.8)]' : 'border border-neutral-700 brightness-90 hover:brightness-100'
                   }`}>
-                    {/* Active Card Vimeo Video Player or Poster Image */}
-                    {isCenter && card.videoUrl ? (
-                      <div className="w-full h-full relative overflow-hidden bg-black">
-                        <iframe
-                          src={`${card.videoUrl}&background=1&autoplay=1&loop=1&byline=0&title=0&muted=1`}
-                          className="w-full h-full object-cover pointer-events-none scale-125 opacity-90"
-                          allow="autoplay; fullscreen"
-                          title={card.title}
-                        />
-                        {/* Fallback image behind iframe while loading */}
-                        <img
-                          src={card.image}
-                          alt={card.title}
-                          className="absolute inset-0 w-full h-full object-cover -z-10"
-                        />
-                      </div>
-                    ) : (
-                      <img
-                        src={card.image}
-                        alt={card.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                    )}
+                    <img
+                      src={card.image}
+                      alt={`${card.villa} — photo ${card.photoIndex} of ${card.photoCount}`}
+                      draggable="false"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 pointer-events-none"
+                    />
 
-                    {/* Top Right White 360 Badge (Only on active card) */}
+                    {/* Top Right Photo Counter (Only on active card) */}
                     {isCenter && (
                       <div className="absolute top-4 right-4 bg-white/95 text-black px-2.5 py-1 rounded-full text-[11px] font-bold shadow-md flex items-center gap-1 z-20 pointer-events-none">
-                        <span>✦</span> 360
+                        <span>✦</span> {card.photoIndex}/{card.photoCount}
                       </div>
                     )}
 
-                    {/* Overlapping Pink 100 Sticker (Only on active card) */}
-                    {isCenter && (
-                      <div className="flick-group__sticker absolute bottom-6 -left-5 w-16 h-16 sm:w-20 sm:h-20 z-30 pointer-events-none transform -rotate-12">
-                        <img
-                          src="/images/684a76f0f486e2d3e8505187_100.svg"
-                          alt="100 sticker"
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                    )}
-
-                    {/* Center Tag Badge at bottom edge of active card */}
+                    {/* Villa Name Badge at bottom edge of active card */}
                     {isCenter && (
                       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-                        <span className={`px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider ${card.theme} shadow-lg border border-black`}>
-                          {card.tag}
+                        <span className={`px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider ${card.theme} shadow-lg border border-black whitespace-nowrap`}>
+                          {card.villa}
                         </span>
                       </div>
                     )}
@@ -150,30 +170,84 @@ export default function SuperInDeMarkt() {
             })}
 
           </div>
+
+          {/* Previous Arrow */}
+          <button
+            type="button"
+            onClick={() => goTo(activeIndex - 1)}
+            aria-label="Previous photo"
+            className="absolute left-2 sm:left-8 md:left-16 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all hover:scale-110"
+            data-custom-cursor="click"
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+              <path d="M15 5L8 12l7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+
+          {/* Next Arrow */}
+          <button
+            type="button"
+            onClick={() => goTo(activeIndex + 1)}
+            aria-label="Next photo"
+            className="absolute right-2 sm:right-8 md:right-16 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all hover:scale-110"
+            data-custom-cursor="click"
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+              <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
 
-        {/* Bottom Title & View Project Link */}
+        {/* Bottom Title & View Villa Link */}
         <div className="flick-group__bottom text-center mt-12 md:mt-16 flex flex-col items-center">
-          <h3 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4 lowercase font-epilogue">
-            {activeCard.title}
+          <h3 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-1 lowercase font-epilogue">
+            {activeCard.villa}
           </h3>
+          <p className="text-sm sm:text-base text-white/70 font-medium mb-4">{activeCard.location}</p>
 
-          <a
-            href={activeCard.videoUrl || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
             className="draw-btn relative inline-flex flex-col items-center text-white font-bold text-base md:text-lg tracking-wide group hover:text-brand-lime transition-colors"
             data-custom-cursor="click"
           >
-            <span>View project</span>
+            <span>View villa</span>
             <svg viewBox="0 0 169 10" fill="none" className="draw-btn__svg w-full mt-1 text-white group-hover:text-brand-lime transition-colors">
               <path d="M1 6.5661C56.3941 3.06082 112.187 1.20095 168 0.999878" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.25" />
               <path d="M32.1313 8.63371C68.2147 6.92799 104.462 6.13378 140.695 6.25107" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.25" />
             </svg>
-          </a>
+          </button>
+
+          {/* Progress Dots — one per photo */}
+          <div className="hidden flex items-center justify-center flex-wrap gap-2 mt-8 max-w-md">
+            {galleryImages.map((_, idx) => (
+              <button
+                key={`dot-${idx}`}
+                type="button"
+                onClick={() => goTo(idx)}
+                aria-label={`Go to photo ${idx + 1} of ${total}`}
+                aria-current={idx === activeIndex}
+                className={`rounded-full transition-all duration-300 ${
+                  idx === activeIndex ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/35 hover:bg-white/70'
+                }`}
+                data-custom-cursor="click"
+              />
+            ))}
+          </div>
         </div>
 
       </div>
+
+      {/* Fullscreen Villa Viewer */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <VillaLightbox
+            villa={villas[activeCard.villaIndex]}
+            startIndex={activeCard.slide}
+            onClose={() => setLightboxOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

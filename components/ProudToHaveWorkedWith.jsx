@@ -20,7 +20,7 @@ export default function ProudToHaveWorkedWith() {
   ];
 
   return (
-    <section data-nav-theme="light" className="clients bg-[#F2EFE9] text-black py-16 sm:py-24 md:py-36 px-4 md:px-8 relative overflow-hidden font-sans border-b border-black/10">
+    <section data-nav-theme="light" className=" clients bg-[#F2EFE9] text-black py-16 sm:py-24 md:py-36 px-4 md:px-8 relative overflow-hidden font-sans border-b border-black/10">
       <div className="container max-w-[1400px] mx-auto">
         <div className="clients__row flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
           

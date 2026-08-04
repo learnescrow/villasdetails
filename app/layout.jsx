@@ -1,5 +1,5 @@
 import './globals.css';
-import CustomCursor from '@/components/CustomCursor';
+// import CustomCursor from '@/components/CustomCursor';
 
 export const metadata = {
   title: 'Truus - We make advertising for the new mainstream',
@@ -15,7 +15,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="bg-brand-dark text-white antialiased selection:bg-brand-blue selection:text-black">
-        <CustomCursor />
+        {/* <CustomCursor /> */}
         {children}
       </body>
     </html>

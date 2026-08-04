@@ -94,12 +94,23 @@ body {
   color: #000000;
 }
 
-/* Custom Cursor cursor:none overrides matching truus.co */
+/* Custom cursor disabled — native OS cursor is used site wide.
+   Re-enable by rendering <CustomCursor /> in app/layout.jsx and
+   restoring the cursor:none overrides below.
+
 html.custom-cursor-enabled,
 html.custom-cursor-enabled body,
 html.custom-cursor-enabled a,
 html.custom-cursor-enabled button,
 html.custom-cursor-enabled [data-custom-cursor] {
   cursor: none !important;
+}
+*/
+
+/* Native pointer on interactive elements */
+button:not(:disabled),
+[role="button"],
+[data-custom-cursor] {
+  cursor: pointer;
 }
 

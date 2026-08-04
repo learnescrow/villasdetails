@@ -1,80 +1,23 @@
 'use client';
-
-import { useState } from 'react';
+//File : components/WeMakeAdvertising.jsx
 import { motion } from 'framer-motion';
 
 export default function WeMakeAdvertising() {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
   return (
     <section data-nav-theme="dark"  className="home-header relative min-h-screen w-full bg-brand-dark flex flex-col justify-end overflow-hidden pt-28 pb-16 px-4 md:px-12">
-      {/* Background Vimeo Video Player Container */}
-      <div className="home-header__video absolute inset-0 z-0 overflow-hidden">
-        <div className="vimeo-player absolute inset-0 w-full h-full">
-          {/* Vimeo Background Iframe */}
-          <iframe
-            src={`https://player.vimeo.com/video/1100291628?background=1&autoplay=1&loop=1&byline=0&title=0&muted=${isMuted ? 1 : 0}`}
-            className="w-full h-full object-cover scale-125 opacity-50 pointer-events-none"
-            allow="autoplay; fullscreen"
-            title="Truus Video Player"
-          />
+      {/* Background Image Container */}
+      <div className="home-header__visual absolute inset-0 z-0 overflow-hidden">
+        {/* Full Bleed Background Image */}
+        <img
+          src="/images/hero-3d-wooden-house.jpg"
+          alt="Truus Hero Background"
+          fetchPriority="high"
+          decoding="async"
+          className="home-header__image absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-          {/* Local Poster Fallback Image */}
-          <img
-            src="/images/686f6ace62e3e07623327aca_thumb.avif"
-            alt="Truus Showreel Thumbnail"
-            className="vimeo-player__placeholder absolute inset-0 w-full h-full object-cover -z-10 opacity-30"
-          />
-
-          {/* Dark Overlay Gradient */}
-          <div className="home-header__video-fade absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent" />
-        </div>
-
-        {/* Video Player Control Interface Overlay */}
-        <div className="vimeo-player__interface absolute bottom-8 right-8 z-20 flex items-center gap-2 bg-black/60 backdrop-blur-md p-1.5 rounded-full border border-neutral-800 shadow-2xl">
-          {/* Pause / Play Toggle */}
-          <button
-            onClick={() => setIsPlaying(!isPlaying)}
-            className="vimeo-player__pause w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-white hover:bg-neutral-800 transition-colors"
-            title={isPlaying ? "Pause" : "Play"}
-            data-custom-cursor="click"
-          >
-            {isPlaying ? (
-              <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-white">
-                <path d="M5.5 5.125H8.5V18.5H5.5V5.125Z" stroke="currentColor" strokeWidth="1.25" />
-                <path d="M15.5 5.125H18.5V18.5H15.5V5.125Z" stroke="currentColor" strokeWidth="1.25" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-white">
-                <path d="M6 12V5.20128L19.3914 12L6 18.7988V12Z" stroke="currentColor" strokeWidth="1.33929" />
-              </svg>
-            )}
-          </button>
-
-          {/* Mute Toggle Button */}
-          <button
-            onClick={() => setIsMuted(!isMuted)}
-            className="px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs font-bold text-white hover:bg-neutral-800 transition-colors flex items-center gap-1.5"
-            data-custom-cursor="mute"
-          >
-            <span className="text-sm">{isMuted ? '🔇' : '🔊'}</span>
-            <span>{isMuted ? 'Unmute' : 'Mute'}</span>
-          </button>
-
-          {/* Fullscreen Button */}
-          <button
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="vimeo-player__fullscreen w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-white hover:bg-neutral-800 transition-colors"
-            title="Fullscreen"
-            data-custom-cursor="click"
-          >
-            <svg viewBox="0 0 20 20" fill="none" className="w-4 h-4 text-white">
-              <path fillRule="evenodd" clipRule="evenodd" d="M2.5 3.95833C2.5 3.15292 3.15292 2.5 3.95833 2.5H6.875V3.75H3.95833V6.875H2.5V3.95833ZM12.5 3.125H16.0417V6.875H17.5V3.95833C17.5 3.15292 16.8471 2.5 16.0417 2.5H13.125V3.125ZM3.125 12.5H2.5V16.0417C2.5 16.8471 3.15292 17.5 3.95833 17.5H6.875V16.25H3.95833V13.125H3.125ZM16.875 12.5H17.5V16.0417C17.5 16.8471 16.8471 17.5 16.0417 17.5H13.125V16.25H16.0417V13.125H16.875Z" fill="currentColor" />
-            </svg>
-          </button>
-        </div>
+        {/* Dark Overlay Gradient — temporarily hidden */}
+        <div className="home-header__visual-fade hidden absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent" />
       </div>
 
       {/* Main Container Content */}
